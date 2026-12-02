@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatórios | Fluxa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="layouts.css">
+<style>
+.trend{display:block;font-style:normal;font-size:12px;font-weight:700;margin-top:6px}
+.trend.up{color:var(--ok)}.trend.down{color:#e0761a}
+.barras{display:flex;align-items:flex-end;gap:12px;height:250px;border-bottom:1px solid var(--line)}
+.barra-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.barra-col b{font-size:12px;margin-bottom:4px}
+.barra-col i{display:block;width:100%;background:var(--blue);border-radius:8px 8px 0 0;min-height:2px;transition:height .5s,background .2s}
+.barra-col:hover i{background:#3b82f6}
+.rotulos{display:flex;gap:12px;color:var(--mut);margin-top:8px;text-align:center;font-size:12px}
+.rotulos span{flex:1;min-width:0}
+.donut-wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.donut{width:160px;height:160px;border-radius:50%;position:relative;flex-shrink:0}
+.donut:after{content:"";position:absolute;inset:28px;background:#fff;border-radius:50%}
+.donut-c{position:absolute;inset:0;z-index:1;display:grid;place-content:center;text-align:center}
+.donut-c strong{font-size:24px;display:block}.donut-c span{font-size:12px;color:var(--mut)}
+.leg{flex:1;min-width:190px}.leg>.row{padding:8px 0}
+.mini{flex:1;height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--blue);border-radius:99px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- ===== BARRA LATERAL ===== -->
+<aside>
+  <a class="logo" href="painel.html" aria-label="Fluxa">
+    <img src="imagens/logofluxa.png" alt="Fluxa" style="width:150px;border-radius:20px;display:block"
+         onerror="this.replaceWith(document.createTextNode('Fluxa'))">
+  </a>
+  <nav aria-label="Menu principal">
+    <a href="painel.html"><i data-lucide="home"></i><span>Início</span></a>
+    <a href="entregas.html"><i data-lucide="truck"></i><span>Minhas Entregas</span></a>
+    <a href="rastreamento.html"><i data-lucide="map-pin"></i><span>Rastreamento</span></a>
+    <a href="relatorios.html" class="on" aria-current="page"><i data-lucide="bar-chart-3"></i><span>Relatórios</span></a>
+    <a href="notificacoes.html"><i data-lucide="bell"></i><span>Notificações</span></a>
+    <a href="configuracoes.html"><i data-lucide="settings"></i><span>Configurações</span></a>
+    <a href="ajuda.html"><i data-lucide="help-circle"></i><span>Ajuda</span></a>
+  </nav>
+  <div class="user">
+    <div class="avatar">AM</div>
+    <div class="info"><strong>Arthur Martins</strong><small>Cliente</small></div>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </div>
+  <a class="logout" href="index.html"><i data-lucide="log-out"></i><span>Sair</span></a>
+</aside>
+
+<div class="content">
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="top">
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input type="search" placeholder="Buscar por entrega, pedido ou cliente…" aria-label="Buscar">
+  </label>
+  <div class="sp"></div>
+  <a class="bell" href="notificacoes.html" aria-label="Notificações"><i data-lucide="bell"></i><b>3</b></a>
+  <div class="perfil"><div class="avatar">AM</div><i data-lucide="chevron-down"></i></div>
+</header>
+
+<main>
+
+<div class="head">
+<div>
+<h1>Relatórios</h1>
+<p class="sub">Métricas de desempenho da sua operação.</p>
+</div>
+<div class="row">
+<select id="periodo">
+<option value="7">Últimos 7 dias</option>
+<option value="30" selected>Últimos 30 dias</option>
+<option value="365">Este ano</option>
+</select>
+<button class="btn out" id="bExport">
+<i data-lucide="download"></i>Exportar</button>
+</div>
+</div>
+
+<div class="grid g4" style="margin-bottom:20px">
+<div class="card kpi">
+<div class="ic">
+<i data-lucide="truck"></i>
+</div>
+<strong id="k1"></strong>
+<span>Entregas realizadas</span><em class="trend" id="t1"></em></div>
+
+<div class="card kpi">
+<div class="ic" style="background:#dcfce7;color:var(--ok)">
+<i data-lucide="check-circle-2"></i>
+</div>
+<strong id="k2"></strong>
+<span>Entregas no prazo</span><em class="trend" id="t2"></em>
+</div>
+
+<div class="card kpi">
+<div class="ic" style="background:#fef3c7;color:var(--warn)">
+<i data-lucide="clock"></i>
+</div>
+<strong id="k3"></strong>
+<span>Tempo médio</span><em class="trend" id="t3"></em>
+</div>
+
+<div class="card kpi">
+<div class="ic" style="background:#ede9fe;color:#7c3aed">
+<i data-lucide="route"></i>
+</div>
+<strong id="k4"></strong>
+<span>Distância percorrida</span><em class="trend" id="t4"></em>
+</div>
+</div>
+
+<div class="grid g2">
+<div class="card">
+<h2 style="margin-bottom:18px" id="tituloGraf">Entregas por semana</h2>
+<div class="barras" id="barras"></div>
+<div class="rotulos" id="rotulos"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-bottom:16px">Por status</h2>
+<div class="donut-wrap">
+<div class="donut" id="donut"><div class="donut-c"><strong id="dTotal"></strong><span>pedidos</span></div></div>
+<div class="leg" id="legenda"></div>
+</div>
+</div>
+</div>
+
+<div class="grid g2e" style="margin-top:20px">
+<div class="card"><h2 style="margin-bottom:12px">Desempenho dos motoristas</h2><div id="rank"></div></div>
+<div class="card"><h2 style="margin-bottom:12px">Entregas por cidade</h2><div id="cidades"></div></div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- Ícones (Lucide) -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script>
+(function () {
+  // Dados de exemplo: troque pelos dados reais do Supabase quando quiser
+  var D = {
+    '7': { titulo: 'Entregas por dia', rot: ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], val: [7,9,8,11,12,6,5],
+      k: ['58','97,8%','2h 25min','2.910 km'], t: ['+4%','-1%','-3%','+5%'],
+      st: [51,3,3,1], mot: [20,17,12,9], pz: ['100%','98%','97%','94%'], cid: [35,12,7,4] },
+    '30': { titulo: 'Entregas por semana', rot: ['Sem 1','Sem 2','Sem 3','Sem 4'], val: [55,70,48,74],
+      k: ['247','98,5%','2h 18min','12.480 km'], t: ['+12%','+1%','-8%','+14%'],
+      st: [225,8,12,2], mot: [82,71,53,41], pz: ['99%','98%','97%','96%'], cid: [150,52,31,14] },
+    '365': { titulo: 'Entregas por mês', rot: ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'],
+      val: [150,162,170,185,190,205,198,210,215,220,225,210],
+      k: ['2.340','98,1%','2h 21min','118.600 km'], t: ['+18%','+2%','-5%','+16%'],
+      st: [2290,8,12,30], mot: [820,710,470,340], pz: ['98%','98%','97%','96%'], cid: [1420,480,290,150] }
+  };
+  var NOMES = ['João Ribeiro','Ana Paula','Marcos Silva','Fernanda Costa'];
+  var CIDADES = ['Uberlândia','Uberaba','Araguari','Outras'];
+  var STATUS = [['Entregues','#16a34a'],['Em rota','#0b5fff'],['Pendentes','#f59e0b'],['Canceladas','#ef4444']];
+  var $ = function (id) { return document.getElementById(id); };
+  var n = function (x) { return x.toLocaleString('pt-BR'); };
+  var atual = '30';
+
+  function barraH(lista, max) { return lista.map(function (v) { return Math.round(v / max * 100); }); }
+
+  function desenhar() {
+    var d = D[atual];
+    // indicadores
+    d.k.forEach(function (v, i) {
+      $('k' + (i + 1)).textContent = v;
+      var e = $('t' + (i + 1)), sobe = d.t[i].charAt(0) === '+';
+      e.textContent = (sobe ? '↑ ' : '↓ ') + d.t[i] + ' vs. período anterior';
+      e.className = 'trend ' + (sobe ? 'up' : 'down');
+    });
+    // gráfico de barras
+    $('tituloGraf').textContent = d.titulo;
+    var max = Math.max.apply(null, d.val);
+    $('barras').innerHTML = d.val.map(function (v, i) {
+      return '<div class="barra-col" title="' + d.rot[i] + ': ' + n(v) + '"><b>' + n(v) + '</b><i style="height:' + Math.round(v / max * 85) + '%"></i></div>';
+    }).join('');
+    $('rotulos').innerHTML = d.rot.map(function (r) { return '<span>' + r + '</span>'; }).join('');
+    // rosca por status
+    var total = d.st.reduce(function (a, b) { return a + b; }, 0), ac = 0, cores = [];
+    d.st.forEach(function (v, i) {
+      var ini = ac / total * 100; ac += v; cores.push(STATUS[i][1] + ' ' + ini + '% ' + (ac / total * 100) + '%');
+    });
+    $('donut').style.background = 'conic-gradient(' + cores.join(',') + ')';
+    $('dTotal').textContent = n(total);
+    $('legenda').innerHTML = d.st.map(function (v, i) {
+      return '<div class="row b"><span class="row" style="gap:8px"><span class="dot" style="background:' + STATUS[i][1] + '"></span>' + STATUS[i][0] +
+        '</span><b>' + n(v) + ' <small style="color:var(--mut);font-weight:600">(' + (v / total * 100).toFixed(1).replace('.', ',') + '%)</small></b></div>';
+    }).join('');
+    // motoristas
+    var mmax = Math.max.apply(null, d.mot);
+    $('rank').innerHTML = d.mot.map(function (v, i) {
+      var ini = NOMES[i].split(' ').map(function (p) { return p[0]; }).join('');
+      return '<div class="row" style="padding:12px 0;border-top:1px solid var(--line)"><div class="avatar" style="width:38px;height:38px">' + ini + '</div>' +
+        '<div style="flex:1;min-width:0"><div class="row b"><b>' + NOMES[i] + '</b><span>' + n(v) + ' entregas · ' + d.pz[i] + ' no prazo</span></div>' +
+        '<div class="mini" style="margin-top:6px"><i style="width:' + Math.round(v / mmax * 100) + '%"></i></div></div></div>';
+    }).join('');
+    // cidades
+    var cmax = Math.max.apply(null, d.cid);
+    $('cidades').innerHTML = d.cid.map(function (v, i) {
+      return '<div class="row" style="padding:12px 0;border-top:1px solid var(--line)"><span style="width:92px">' + CIDADES[i] + '</span>' +
+        '<div class="mini"><i style="width:' + Math.round(v / cmax * 100) + '%"></i></div><b style="width:56px;text-align:right">' + n(v) + '</b></div>';
+    }).join('');
+  }
+
+  $('periodo').addEventListener('change', function () { atual = this.value; desenhar(); });
+
+  $('bExport').addEventListener('click', function () {
+    var d = D[atual], L = [['Relatório Fluxa', $('periodo').selectedOptions[0].text], []];
+    L.push(['Indicador','Valor','Variação']);
+    ['Entregas realizadas','Entregas no prazo','Tempo médio','Distância percorrida'].forEach(function (nm, i) { L.push([nm, d.k[i], d.t[i]]); });
+    L.push([], [d.titulo,'Entregas']); d.rot.forEach(function (r, i) { L.push([r, d.val[i]]); });
+    L.push([], ['Status','Pedidos']); STATUS.forEach(function (s, i) { L.push([s[0], d.st[i]]); });
+    L.push([], ['Motorista','Entregas','No prazo']); NOMES.forEach(function (nm, i) { L.push([nm, d.mot[i], d.pz[i]]); });
+    L.push([], ['Cidade','Entregas']); CIDADES.forEach(function (c, i) { L.push([c, d.cid[i]]); });
+    var csv = '\ufeff' + L.map(function (r) { return r.join(';'); }).join('\r\n');
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'relatorio-fluxa-' + atual + 'd.csv'; a.click(); URL.revokeObjectURL(a.href);
+  });
+
+  desenhar();
+})();
+</script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- script para mexer na parte visual do site -->
+<script src="script.js"></script>
+
+</body>
+</html>

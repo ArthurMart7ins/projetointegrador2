@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajuda | Fluxa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="layouts.css">
+<style>
+.topicos{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.topico{display:flex;align-items:center;gap:12px;padding:16px;background:#fff;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:700;text-align:left;color:var(--tx)}
+.topico:hover{box-shadow:0 6px 18px rgba(7,26,58,.1)}
+.topico .ic2{width:42px;height:42px;border-radius:50%;background:#e3edff;color:var(--blue);display:grid;place-items:center;flex-shrink:0}
+.topico .ic2 svg{width:20px;height:20px}
+details summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:'+';font-size:20px;line-height:1;color:var(--mut)}
+details[open] summary::after{content:'−'}
+details .sub{margin-top:8px}
+.fb{margin-top:10px;font-size:12px;color:var(--mut)}
+.fb button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:3px 12px;margin-left:6px;cursor:pointer;font-weight:600}
+.fb a{color:var(--blue);font-weight:700}
+.vazio{text-align:center;color:var(--mut);padding:30px 10px}
+a.row{color:inherit}
+.dlg{border:0;border-radius:16px;padding:26px;width:min(460px,92vw);box-shadow:0 20px 60px rgba(7,26,58,.35)}
+.dlg::backdrop{background:rgba(7,26,58,.55)}
+.dlg label{margin-top:12px}
+.dlg textarea.field{min-height:110px;resize:vertical;font:inherit}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:var(--navy2);color:#fff;padding:12px 20px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-weight:600}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.topicos{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.topicos{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- ===== BARRA LATERAL ===== -->
+<aside>
+  <a class="logo" href="painel.html" aria-label="Fluxa">
+    <img src="imagens/logofluxa.png" alt="Fluxa" style="width:150px;border-radius:20px;display:block"
+         onerror="this.replaceWith(document.createTextNode('Fluxa'))">
+  </a>
+  <nav aria-label="Menu principal">
+    <a href="painel.html"><i data-lucide="home"></i><span>Início</span></a>
+    <a href="entregas.html"><i data-lucide="truck"></i><span>Minhas Entregas</span></a>
+    <a href="rastreamento.html"><i data-lucide="map-pin"></i><span>Rastreamento</span></a>
+    <a href="relatorios.html"><i data-lucide="bar-chart-3"></i><span>Relatórios</span></a>
+    <a href="notificacoes.html"><i data-lucide="bell"></i><span>Notificações</span></a>
+    <a href="configuracoes.html"><i data-lucide="settings"></i><span>Configurações</span></a>
+    <a href="ajuda.html" class="on" aria-current="page"><i data-lucide="help-circle"></i><span>Ajuda</span></a>
+  </nav>
+  <div class="user">
+    <div class="avatar">AM</div>
+    <div class="info"><strong>Arthur Martins</strong><small>Cliente</small></div>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </div>
+  <a class="logout" href="index.html"><i data-lucide="log-out"></i><span>Sair</span></a>
+</aside>
+
+<div class="content">
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="top">
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input type="search" placeholder="Buscar por entrega, pedido ou cliente…" aria-label="Buscar">
+  </label>
+  <div class="sp"></div>
+  <a class="bell" href="notificacoes.html" aria-label="Notificações"><i data-lucide="bell"></i><b>3</b></a>
+  <div class="perfil"><div class="avatar">AM</div><i data-lucide="chevron-down"></i></div>
+</header>
+
+<main>
+
+<div class="head">
+<div>
+<h1>Central de Ajuda</h1>
+<p class="sub">Encontre respostas ou fale com nossa equipe.</p>
+</div>
+</div>
+
+<label class="search" style="max-width:560px;margin-bottom:20px">
+<i data-lucide="search"></i>
+<input id="buscaAjuda" placeholder="Como podemos ajudar?" autocomplete="off">
+</label>
+
+<div class="topicos">
+<button class="topico" data-c="entregas"><span class="ic2"><i data-lucide="truck"></i></span>Entregas</button>
+<button class="topico" data-c="rastreamento"><span class="ic2"><i data-lucide="map-pin"></i></span>Rastreamento</button>
+<button class="topico" data-c="relatorios"><span class="ic2"><i data-lucide="bar-chart-3"></i></span>Relatórios</button>
+<button class="topico" data-c="conta"><span class="ic2"><i data-lucide="settings"></i></span>Conta e segurança</button>
+</div>
+
+<div class="grid g2" id="faq">
+<div class="card">
+<h2 style="margin-bottom:12px">Perguntas frequentes</h2>
+<div class="tabs" id="chips" style="margin-bottom:6px"></div>
+<div class="list" id="faqLista"></div>
+<div class="vazio" id="faqVazio" hidden>Nenhuma pergunta encontrada. Tente outra palavra ou abra um chamado.</div>
+</div>
+
+<div class="grid" style="align-content:start">
+<div class="card">
+<h2 style="margin-bottom:6px">Fale conosco</h2>
+<p class="sub" id="statusAt" style="margin-bottom:6px"></p>
+<div class="list">
+<a class="row" href="mailto:suporte@fluxa.com"><i data-lucide="mail"></i>
+<div><b>E-mail</b><small style="display:block;color:var(--mut)">suporte@fluxa.com</small></div></a>
+<a class="row" href="tel:+5534900000000"><i data-lucide="phone"></i>
+<div><b>Telefone</b><small style="display:block;color:var(--mut)">Seg a sex, 8h às 18h</small></div></a>
+<a class="row" href="https://wa.me/5534900000000" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>
+<div><b>WhatsApp</b><small style="display:block;color:var(--mut)">Converse com a equipe</small></div></a>
+</div>
+<button class="btn" id="bChamado" style="margin-top:12px;width:100%;justify-content:center">Abrir chamado</button>
+</div>
+
+<div class="card">
+<h2 style="margin-bottom:6px">Meus chamados</h2>
+<div id="chamados"></div>
+</div>
+
+<div class="card">
+<h2 style="margin-bottom:6px">Status do sistema</h2>
+<div class="list">
+<div class="row b"><span>Rastreamento ao vivo</span><span class="tag t-ok">Operacional</span></div>
+<div class="row b"><span>Notificações</span><span class="tag t-ok">Operacional</span></div>
+<div class="row b"><span>Relatórios</span><span class="tag t-ok">Operacional</span></div>
+</div>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+
+<dialog class="dlg" id="dlg">
+<h2 style="margin-bottom:4px">Abrir chamado</h2>
+<p class="sub" style="margin-bottom:6px">Conte o que aconteceu e nossa equipe responde em breve.</p>
+<form id="fChamado">
+<label for="assunto">Assunto</label>
+<select id="assunto" name="assunto" required>
+<option value="">Selecione…</option>
+<option>Problema com uma entrega</option>
+<option>Rastreamento</option>
+<option>Conta e acesso</option>
+<option>Relatórios</option>
+<option>Outro assunto</option>
+</select>
+<label for="pedido">Número do pedido (opcional)</label>
+<input class="field" id="pedido" name="pedido" placeholder="ex.: 10471">
+<label for="msg">Mensagem</label>
+<textarea class="field" id="msg" name="msg" required placeholder="Descreva o problema…"></textarea>
+<div class="row" style="justify-content:flex-end;margin-top:18px">
+<button type="button" class="btn out" id="cancelar">Cancelar</button>
+<button type="submit" class="btn">Enviar chamado</button>
+</div>
+</form>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Ícones (Lucide) -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script>
+(function () {
+  // Textos de exemplo: revise e ajuste conforme as regras reais da Fluxa
+  var FAQ = [
+    { c: 'entregas', q: 'Como criar uma nova entrega?', a: 'Clique em Nova Entrega, informe coleta, destino e dados do pedido, e confirme.' },
+    { c: 'entregas', q: 'Posso cancelar uma entrega?', a: 'Sim, enquanto o status for Pendente. Depois da coleta, fale com o suporte.' },
+    { c: 'entregas', q: 'Posso alterar o endereço de destino?', a: 'Enquanto o pedido estiver Pendente, sim. Depois da coleta, abra um chamado para o suporte avaliar.' },
+    { c: 'rastreamento', q: 'Como acompanhar meu pedido?', a: 'Acesse Rastreamento e digite o número do pedido para ver a rota em tempo real.' },
+    { c: 'rastreamento', q: 'O que significa cada status?', a: 'Pendente: aguardando coleta. Em rota: o motorista está a caminho. Entregue: pedido concluído. Cancelada: encerrado antes da entrega.' },
+    { c: 'rastreamento', q: 'Posso compartilhar o rastreio com outra pessoa?', a: 'Sim. Na tela de Rastreamento, use o botão Compartilhar para copiar o link do pedido.' },
+    { c: 'relatorios', q: 'Como exportar relatórios?', a: 'Em Relatórios, escolha o período e clique em Exportar.' },
+    { c: 'relatorios', q: 'Quais períodos posso consultar?', a: 'Últimos 7 dias, últimos 30 dias e o ano atual.' },
+    { c: 'conta', q: 'Como alterar minha senha?', a: 'Em Configurações, na seção Segurança, informe a nova senha, confirme e clique em Alterar senha.' },
+    { c: 'conta', q: 'Como escolher quais avisos receber?', a: 'Em Configurações ou na página Notificações, ative ou desative cada tipo de aviso.' }
+  ];
+  var CATS = [['todas', 'Todas'], ['entregas', 'Entregas'], ['rastreamento', 'Rastreamento'], ['relatorios', 'Relatórios'], ['conta', 'Conta']];
+  var $ = function (id) { return document.getElementById(id); };
+  var norm = function (t) { return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var cat = 'todas';
+
+  $('chips').innerHTML = CATS.map(function (c) { return '<button data-c="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+
+  function render() {
+    var q = norm($('buscaAjuda').value.trim());
+    var vis = FAQ.filter(function (f) { return (cat === 'todas' || f.c === cat) && (!q || norm(f.q + ' ' + f.a).indexOf(q) >= 0); });
+    $('faqLista').innerHTML = vis.map(function (f) {
+      return '<details><summary><b>' + f.q + '</b></summary><p class="sub">' + f.a + '</p>' +
+        '<div class="fb">Essa resposta foi útil? <button data-v="1">Sim</button><button data-v="0">Não</button></div></details>';
+    }).join('');
+    $('faqVazio').hidden = vis.length > 0;
+    document.querySelectorAll('#chips button').forEach(function (b) { b.classList.toggle('on', b.dataset.c === cat); });
+  }
+
+  $('buscaAjuda').addEventListener('input', render);
+  $('chips').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { cat = b.dataset.c; render(); } });
+  document.querySelectorAll('.topico').forEach(function (t) {
+    t.onclick = function () { cat = t.dataset.c; $('buscaAjuda').value = ''; render(); $('faq').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  });
+  $('faqLista').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-v]'); if (!b) return;
+    b.parentNode.innerHTML = b.dataset.v === '1' ? 'Obrigado pelo feedback! 😊' : 'Obrigado! Se precisar, <a href="#" data-chamado>abra um chamado</a>.';
+  });
+  $('faqLista').addEventListener('click', function (e) { if (e.target.closest('[data-chamado]')) { e.preventDefault(); $('dlg').showModal(); } });
+
+  // Horário de atendimento (seg a sex, 8h às 18h, no horário do aparelho)
+  var agora = new Date(), aberto = agora.getDay() >= 1 && agora.getDay() <= 5 && agora.getHours() >= 8 && agora.getHours() < 18;
+  $('statusAt').innerHTML = '<span class="dot" style="background:' + (aberto ? 'var(--ok)' : '#cbd5e1') + ';display:inline-block;margin-right:6px"></span>' +
+    (aberto ? 'Atendimento aberto agora (até 18h)' : 'Fora do horário. Voltamos de segunda a sexta, a partir das 8h.');
+
+  // Chamados (salvos neste navegador)
+  var KEY = 'fluxa_chamados', chamados = [];
+  try { chamados = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+  function chamadosRender() {
+    $('chamados').innerHTML = chamados.length ? chamados.map(function (c) {
+      return '<div class="row b" style="padding:12px 0;border-top:1px solid var(--line)"><div><b>' + esc(c.assunto) + '</b>' +
+        '<small style="display:block;color:var(--mut)">' + esc(c.id) + (c.pedido ? ' · pedido #' + esc(c.pedido) : '') + ' · ' + new Date(c.d).toLocaleDateString('pt-BR') + '</small></div>' +
+        '<span class="tag t-go">Aberto</span></div>';
+    }).join('') : '<p class="sub">Nenhum chamado aberto ainda.</p>';
+  }
+  chamadosRender();
+
+  function toast(t) { var e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(function () { e.classList.remove('on'); }, 3000); }
+  $('bChamado').onclick = function () { $('dlg').showModal(); };
+  $('cancelar').onclick = function () { $('dlg').close(); };
+  $('fChamado').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, id = 'CH-' + Date.now().toString().slice(-6);
+    chamados.unshift({ id: id, assunto: f.assunto.value, pedido: f.pedido.value.replace('#', '').trim(), d: Date.now() });
+    try { localStorage.setItem(KEY, JSON.stringify(chamados)); } catch (x) {}
+    chamadosRender(); f.reset(); $('dlg').close(); toast('Chamado ' + id + ' aberto com sucesso!');
+  });
+
+  render();
+})();
+</script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- script para mexer na parte visual do site -->
+<script src="script.js"></script>
+
+</body>
+</html>

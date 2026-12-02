@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configurações | Fluxa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="layouts.css">
+</head>
+
+<body>
+<div class="app">
+
+<!-- ===== BARRA LATERAL ===== -->
+<aside>
+  <a class="logo" href="painel.html" aria-label="Fluxa">
+    <img src="imagens/logofluxa.png" alt="Fluxa" style="width:150px;border-radius:20px;display:block"
+         onerror="this.replaceWith(document.createTextNode('Fluxa'))">
+  </a>
+  <nav aria-label="Menu principal">
+    <a href="painel.html"><i data-lucide="home"></i><span>Início</span></a>
+    <a href="entregas.html"><i data-lucide="truck"></i><span>Minhas Entregas</span></a>
+    <a href="rastreamento.html"><i data-lucide="map-pin"></i><span>Rastreamento</span></a>
+    <a href="relatorios.html"><i data-lucide="bar-chart-3"></i><span>Relatórios</span></a>
+    <a href="notificacoes.html"><i data-lucide="bell"></i><span>Notificações</span></a>
+    <a href="configuracoes.html" class="on" aria-current="page"><i data-lucide="settings"></i><span>Configurações</span></a>
+    <a href="ajuda.html"><i data-lucide="help-circle"></i><span>Ajuda</span></a>
+  </nav>
+  <div class="user">
+    <div class="avatar">AM</div>
+    <div class="info"><strong>Arthur Martins</strong><small>Cliente</small></div>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </div>
+  <a class="logout" href="index.html"><i data-lucide="log-out"></i><span>Sair</span></a>
+</aside>
+
+<div class="content">
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="top">
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input type="search" placeholder="Buscar por entrega, pedido ou cliente…" aria-label="Buscar">
+  </label>
+  <div class="sp"></div>
+  <a class="bell" href="notificacoes.html" aria-label="Notificações"><i data-lucide="bell"></i><b>3</b></a>
+  <div class="perfil"><div class="avatar">AM</div><i data-lucide="chevron-down"></i></div>
+</header>
+
+<main>
+<div class="head">
+<div>
+<h1>Configurações</h1>
+<p class="sub">Gerencie sua conta e preferências.</p>
+</div>
+</div>
+
+<div class="grid g2e">
+<div class="card">
+<h2 style="margin-bottom:18px">Perfil</h2>
+<div class="grid" style="gap:14px">
+<div>
+<label>Nome</label>
+<input class="field" value="Arthur Martins">
+</div>
+<div>
+<label>E-mail</label>
+<input class="field" type="email" placeholder="seu@email.com">
+</div>
+<div>
+<label>Telefone</label>
+<input class="field" placeholder="(34) 90000-0000">
+</div>
+<div>
+<label>Endereço padrão de coleta</label>
+<input class="field" placeholder="Rua, número, cidade">
+</div>
+<div>
+<button class="btn">Salvar alterações</button>
+</div>
+</div>
+</div>
+
+<div class="grid" style="align-content:start">
+<div class="card">
+<h2 style="margin-bottom:6px">Notificações</h2>
+<div class="list">
+<div class="row b">
+<span>Atualizações de entrega</span>
+<label class="sw"><input type="checkbox" checked><i></i></label>
+</div>
+<div class="row b">
+<span>Alertas de atraso</span>
+<label class="sw"><input type="checkbox" checked><i></i></label>
+</div>
+<div class="row b">
+<span>Resumo semanal por e-mail</span>
+<label class="sw"><input type="checkbox"><i></i></label>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2 style="margin-bottom:14px">Segurança</h2>
+<div class="grid" style="gap:14px">
+<div>
+<label>Nova senha</label>
+<input class="field" type="password">
+</div>
+<div>
+<label>Confirmar senha</label>
+<input class="field" type="password">
+</div>
+<div>
+<button class="btn out">Alterar senha</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- Ícones (Lucide) -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- script para mexer na parte visual do site -->
+<script src="script.js"></script>
+
+</body>
+</html>

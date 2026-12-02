@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notificações | Fluxa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="layouts.css">
+<style>
+.notif{display:flex;align-items:center;gap:14px;padding:16px;border-radius:12px;cursor:pointer;transition:background .15s}
+.notif:hover{background:var(--bg)}
+.notif.nova{background:#f0f6ff}.notif.nova b{font-weight:800}
+.nic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e3edff;color:var(--blue);flex-shrink:0}
+.nic.ok{background:#dcfce7;color:var(--ok)}.nic.warn{background:#fef3c7;color:var(--warn)}.nic.cinza{background:#eef2f7;color:var(--mut)}
+.nic svg{width:20px;height:20px}
+.ntxt{flex:1;min-width:0}.ntxt small{display:block;color:var(--mut);margin-top:2px}
+.ntxt a{color:var(--blue);font-weight:700;font-size:13px;display:inline-block;margin-top:6px}
+.nlado{display:flex;align-items:center;gap:6px;color:var(--mut);white-space:nowrap}
+.nx{border:0;background:none;width:32px;height:32px;border-radius:8px;cursor:pointer;color:var(--mut);display:grid;place-items:center}
+.nx:hover{background:#e6ebf2;color:var(--tx)}.nx svg{width:16px;height:16px}
+.grupo{font-size:12px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;padding:14px 16px 6px}
+.vazio{text-align:center;color:var(--mut);padding:50px 10px}
+.pref{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- ===== BARRA LATERAL ===== -->
+<aside>
+  <a class="logo" href="painel.html" aria-label="Fluxa">
+    <img src="imagens/logofluxa.png" alt="Fluxa" style="width:150px;border-radius:20px;display:block"
+         onerror="this.replaceWith(document.createTextNode('Fluxa'))">
+  </a>
+  <nav aria-label="Menu principal">
+    <a href="painel.html"><i data-lucide="home"></i><span>Início</span></a>
+    <a href="entregas.html"><i data-lucide="truck"></i><span>Minhas Entregas</span></a>
+    <a href="rastreamento.html"><i data-lucide="map-pin"></i><span>Rastreamento</span></a>
+    <a href="relatorios.html"><i data-lucide="bar-chart-3"></i><span>Relatórios</span></a>
+    <a href="notificacoes.html" class="on" aria-current="page"><i data-lucide="bell"></i><span>Notificações</span></a>
+    <a href="configuracoes.html"><i data-lucide="settings"></i><span>Configurações</span></a>
+    <a href="ajuda.html"><i data-lucide="help-circle"></i><span>Ajuda</span></a>
+  </nav>
+  <div class="user">
+    <div class="avatar">AM</div>
+    <div class="info"><strong>Arthur Martins</strong><small>Cliente</small></div>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </div>
+  <a class="logout" href="index.html"><i data-lucide="log-out"></i><span>Sair</span></a>
+</aside>
+
+<div class="content">
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="top">
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input type="search" placeholder="Buscar por entrega, pedido ou cliente…" aria-label="Buscar">
+  </label>
+  <div class="sp"></div>
+  <a class="bell" href="notificacoes.html" aria-label="Notificações"><i data-lucide="bell"></i><b id="badgeSino">3</b></a>
+  <div class="perfil"><div class="avatar">AM</div><i data-lucide="chevron-down"></i></div>
+</header>
+
+<main>
+
+<div class="head">
+<div>
+<h1>Notificações</h1>
+<p class="sub" id="sub">Você tem 3 notificações não lidas.</p>
+</div>
+
+<div class="row" style="flex-wrap:wrap">
+<button class="btn out" id="bLimpar"><i data-lucide="trash-2"></i>Limpar lidas</button>
+<button class="btn out" id="bTodas"><i data-lucide="check-check"></i>Marcar todas como lidas</button>
+</div>
+</div>
+
+<div class="tabs">
+<button class="on" data-f="todas">Todas</button>
+<button data-f="nao">Não lidas <span id="cNao"></span></button>
+<button data-f="entrega">Entregas</button>
+<button data-f="sistema">Sistema</button>
+</div>
+
+<div class="grid g2">
+<div class="card" id="lista" style="padding:10px"></div>
+
+<div class="card" style="align-self:start">
+<h2>Preferências de aviso</h2>
+<p class="sub" style="margin-bottom:8px">Escolha o que você quer receber.</p>
+<div id="prefs"></div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- Ícones (Lucide) -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+
+<script>
+(function () {
+  // Dados de exemplo: troque pelos dados reais do Supabase quando quiser
+  var BASE = [
+    { id: 1, tipo: 'entrega', g: 'Hoje', t: 'Pedido #10471 saiu para entrega', d: 'O motorista João está a caminho do destino.', h: 'há 10 min', lida: false, ic: 'truck', link: 'rastreamento.html?pedido=10471', lt: 'Acompanhar no mapa' },
+    { id: 2, tipo: 'entrega', g: 'Hoje', t: 'Pedido #10470 aguardando coleta', d: 'A coleta está prevista para amanhã às 10:00.', h: 'há 1 h', lida: false, ic: 'package', link: 'entregas.html', lt: 'Ver pedido' },
+    { id: 3, tipo: 'entrega', g: 'Hoje', t: 'Atraso previsto no pedido #10468', d: 'Trânsito intenso. Nova previsão: 19:20.', h: 'há 3 h', lida: false, ic: 'alert-triangle', cor: 'warn', link: 'rastreamento.html?pedido=10468', lt: 'Acompanhar no mapa' },
+    { id: 4, tipo: 'entrega', g: 'Ontem', t: 'Pedido #10472 entregue', d: 'Entregue em 02/11/2026 às 16:45.', h: 'ontem', lida: true, ic: 'check-circle-2', cor: 'ok', link: 'entregas.html', lt: 'Ver pedido' },
+    { id: 5, tipo: 'sistema', g: 'Ontem', t: 'Novo: rastreamento ao vivo', d: 'Acompanhe o motorista no mapa em tempo real.', h: 'ontem', lida: true, ic: 'sparkles', cor: 'cinza', link: 'rastreamento.html', lt: 'Conhecer' },
+    { id: 6, tipo: 'sistema', g: 'Anteriores', t: 'Relatório mensal disponível', d: 'O relatório do mês já pode ser exportado.', h: 'há 3 dias', lida: true, ic: 'bar-chart-3', cor: 'cinza', link: 'relatorios.html', lt: 'Abrir relatórios' }
+  ];
+  var PREFS = [['rota', 'Entrega saiu para rota', true], ['atraso', 'Atrasos previstos', true],
+               ['concluida', 'Entrega concluída', true], ['novidades', 'Novidades do sistema', false]];
+  var $ = function (id) { return document.getElementById(id); };
+  var KEY = 'fluxa_notif', KP = 'fluxa_pref';
+  var filtro = 'todas';
+
+  function ler(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
+  function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  var est = ler(KEY, { lidas: [], removidas: [] });
+  var lista = BASE.filter(function (n) { return est.removidas.indexOf(n.id) < 0; })
+                  .map(function (n) { n.lida = n.lida || est.lidas.indexOf(n.id) >= 0; return n; });
+
+  function salvar() {
+    gravar(KEY, { lidas: BASE.filter(function (n) { return lista.indexOf(n) >= 0 && n.lida; }).map(function (n) { return n.id; }),
+                  removidas: BASE.filter(function (n) { return lista.indexOf(n) < 0; }).map(function (n) { return n.id; }) });
+  }
+
+  function desenhar() {
+    var nao = lista.filter(function (n) { return !n.lida; }).length;
+    $('sub').textContent = nao === 0 ? 'Você não tem notificações não lidas.' : 'Você tem ' + nao + (nao === 1 ? ' notificação não lida.' : ' notificações não lidas.');
+    $('cNao').textContent = nao ? '(' + nao + ')' : '';
+    var b = $('badgeSino'); b.textContent = nao; b.style.display = nao ? '' : 'none';
+    document.querySelectorAll('.tabs button').forEach(function (t) { t.classList.toggle('on', t.dataset.f === filtro); });
+
+    var vis = lista.filter(function (n) { return filtro === 'todas' || (filtro === 'nao' ? !n.lida : n.tipo === filtro); });
+    var html = '', grupo = '';
+    vis.forEach(function (n) {
+      if (n.g !== grupo) { grupo = n.g; html += '<div class="grupo">' + grupo + '</div>'; }
+      html += '<div class="notif' + (n.lida ? '' : ' nova') + '" data-id="' + n.id + '">' +
+        '<span class="nic ' + (n.cor || '') + '"><i data-lucide="' + n.ic + '"></i></span>' +
+        '<div class="ntxt"><b>' + n.t + '</b><small>' + n.d + '</small>' + (n.link ? '<a href="' + n.link + '">' + n.lt + ' →</a>' : '') + '</div>' +
+        '<div class="nlado"><small>' + n.h + '</small>' +
+        (n.lida ? '' : '<button class="nx" data-a="ler" title="Marcar como lida"><i data-lucide="check"></i></button>') +
+        '<button class="nx" data-a="del" title="Excluir"><i data-lucide="trash-2"></i></button></div></div>';
+    });
+    $('lista').innerHTML = html || '<div class="vazio">Nenhuma notificação por aqui.</div>';
+    lucide.createIcons();
+  }
+
+  $('lista').addEventListener('click', function (e) {
+    var row = e.target.closest('.notif'); if (!row) return;
+    var n = lista.filter(function (x) { return x.id == row.dataset.id; })[0], btn = e.target.closest('button');
+    if (btn && btn.dataset.a === 'del') lista.splice(lista.indexOf(n), 1); else n.lida = true;
+    salvar(); desenhar();
+  });
+  document.querySelectorAll('.tabs button').forEach(function (t) { t.onclick = function () { filtro = t.dataset.f; desenhar(); }; });
+  $('bTodas').onclick = function () { lista.forEach(function (n) { n.lida = true; }); salvar(); desenhar(); };
+  $('bLimpar').onclick = function () { lista = lista.filter(function (n) { return !n.lida; }); salvar(); desenhar(); };
+
+  // Preferências de aviso (salvas no navegador)
+  var pref = ler(KP, {});
+  $('prefs').innerHTML = PREFS.map(function (p) {
+    var on = pref[p[0]] === undefined ? p[2] : pref[p[0]];
+    return '<div class="pref"><span>' + p[1] + '</span><span class="sw"><input type="checkbox" data-k="' + p[0] + '"' + (on ? ' checked' : '') + '><i></i></span></div>';
+  }).join('');
+  $('prefs').addEventListener('change', function (e) { pref[e.target.dataset.k] = e.target.checked; gravar(KP, pref); });
+
+  desenhar();
+})();
+</script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- script para mexer na parte visual do site -->
+<script src="script.js"></script>
+
+</body>
+</html>

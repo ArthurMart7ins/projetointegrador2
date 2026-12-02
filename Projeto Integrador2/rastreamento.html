@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rastreamento | Fluxa</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="layouts.css">
+<style>
+.mapa-card{padding:0;overflow:hidden;min-height:460px;position:relative;isolation:isolate}
+#mapa{position:absolute;inset:0;z-index:0}
+.mapa-card .aviso{position:absolute;left:14px;top:14px;z-index:500;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.pin{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
+.pin.moto{animation:pulso 2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(11,95,255,.5)}70%{box-shadow:0 0 0 14px rgba(11,95,255,0)}100%{box-shadow:0 0 0 0 rgba(11,95,255,0)}}
+.info-live{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.info-live div{background:var(--bg);border-radius:10px;padding:12px}
+.info-live small{display:block;color:var(--mut);font-size:12px}
+.info-live b{font-size:16px}
+.ctrl{position:absolute;right:14px;top:14px;z-index:500;display:flex;flex-direction:column;gap:8px}
+.ctrl button{width:40px;height:40px;border:0;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer;display:grid;place-items:center;color:var(--navy2)}
+.ctrl button.on{background:var(--blue);color:#fff}
+.ctrl svg{width:19px;height:19px}
+.camadas{position:absolute;left:14px;bottom:26px;z-index:500;display:flex;gap:4px;background:#fff;padding:4px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.camadas button{border:0;background:none;padding:7px 12px;border-radius:7px;font-weight:600;font-size:12px;cursor:pointer;color:var(--mut)}
+.camadas button.on{background:var(--navy2);color:#fff}
+.prog{height:8px;background:#e6ebf2;border-radius:99px;overflow:hidden;margin:6px 0 16px}
+.prog i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .6s}
+.acoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.acoes .btn{justify-content:center;font-size:13px;padding:11px 12px}
+.acoes .btn svg{width:16px;height:16px}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- ===== BARRA LATERAL ===== -->
+<aside>
+  <a class="logo" href="painel.html" aria-label="Fluxa">
+    <img src="imagens/logofluxa.png" alt="Fluxa" style="width:150px;border-radius:20px;display:block"
+         onerror="this.replaceWith(document.createTextNode('Fluxa'))">
+  </a>
+  <nav aria-label="Menu principal">
+    <a href="painel.html"><i data-lucide="home"></i><span>Início</span></a>
+    <a href="entregas.html"><i data-lucide="truck"></i><span>Minhas Entregas</span></a>
+    <a href="rastreamento.html" class="on" aria-current="page"><i data-lucide="map-pin"></i><span>Rastreamento</span></a>
+    <a href="relatorios.html"><i data-lucide="bar-chart-3"></i><span>Relatórios</span></a>
+    <a href="notificacoes.html"><i data-lucide="bell"></i><span>Notificações</span></a>
+    <a href="configuracoes.html"><i data-lucide="settings"></i><span>Configurações</span></a>
+    <a href="ajuda.html"><i data-lucide="help-circle"></i><span>Ajuda</span></a>
+  </nav>
+  <div class="user">
+    <div class="avatar">AM</div>
+    <div class="info"><strong>Arthur Martins</strong><small>Cliente</small></div>
+    <i data-lucide="chevron-down" class="chev"></i>
+  </div>
+  <a class="logout" href="index.html"><i data-lucide="log-out"></i><span>Sair</span></a>
+</aside>
+
+<div class="content">
+
+<!-- ===== BARRA SUPERIOR ===== -->
+<header class="top">
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input type="search" placeholder="Buscar por entrega, pedido ou cliente…" aria-label="Buscar">
+  </label>
+  <div class="sp"></div>
+  <a class="bell" href="notificacoes.html" aria-label="Notificações"><i data-lucide="bell"></i><b>3</b></a>
+  <div class="perfil"><div class="avatar">AM</div><i data-lucide="chevron-down"></i></div>
+</header>
+
+<main>
+<div class="head"><div>
+<h1>Rastreamento</h1>
+<p class="sub">Acompanhe sua entrega em tempo real.</p>
+</div></div>
+
+<label class="search" style="max-width:520px;margin-bottom:20px">
+<i data-lucide="search"></i>
+<input id="buscaPedido" placeholder="Digite o número do pedido e tecle Enter, ex.: 10471">
+</label>
+
+<div class="grid g2">
+
+<div class="card mapa-card">
+  <div id="mapa"></div>
+  <span class="tag t-wait aviso" id="aviso">Conectando…</span>
+  <div class="ctrl">
+    <button id="bSeguir" class="on" title="Seguir motorista"><i data-lucide="locate-fixed"></i></button>
+    <button id="bRota" title="Ver rota completa"><i data-lucide="route"></i></button>
+    <button id="bTela" title="Tela cheia"><i data-lucide="expand"></i></button>
+  </div>
+  <div class="camadas">
+    <button class="on" data-c="osm">Mapa</button><button data-c="escuro">Escuro</button><button data-c="sat">Satélite</button>
+  </div>
+</div>
+
+<div class="card">
+<div class="row b">
+<h2>Pedido #<span id="numPedido">10471</span></h2>
+<span class="tag t-go">Em rota</span>
+</div>
+<p class="sub">Previsão de chegada: <b id="chegada">calculando…</b></p>
+
+<div class="info-live">
+  <div><small>Distância restante</small><b id="dist">—</b></div>
+  <div><small>Tempo estimado</small><b id="eta">—</b></div>
+  <div><small>Velocidade</small><b id="vel">—</b></div>
+  <div><small>Última atualização</small><b id="atualizado">—</b></div>
+</div>
+<div class="row b" style="font-size:13px"><b>Progresso da entrega</b><b id="pct">0%</b></div>
+<div class="prog"><i id="barra"></i></div>
+
+<div class="list">
+<div class="row"><span class="dot" style="background:var(--ok)"></span>
+<div><b>Pedido confirmado</b><small style="display:block;color:var(--mut)">02/11 · 08:12</small></div></div>
+<div class="row"><span class="dot" style="background:var(--ok)"></span>
+<div><b>Coletado</b><small style="display:block;color:var(--mut)">02/11 · 11:40</small></div></div>
+<div class="row"><span class="dot" style="background:var(--blue)"></span>
+<div><b>Em rota para destino</b><small style="display:block;color:var(--mut)">Posição ao vivo no mapa</small></div></div>
+<div class="row"><span class="dot" style="background:#cbd5e1"></span>
+<div><b style="color:var(--mut)">Entregue</b></div></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:8px 0 16px">
+<div class="row">
+<div class="avatar">JR</div>
+<div><b>João Ribeiro</b><small style="display:block;color:var(--mut)">Motorista · Placa ABC-1D23</small></div>
+</div>
+<div class="acoes">
+  <button class="btn out" id="bShare"><i data-lucide="share-2"></i><span id="txtShare">Compartilhar</span></button>
+  <a class="btn out" id="bMaps" target="_blank" rel="noopener"><i data-lucide="navigation"></i>Abrir no Maps</a>
+  <a class="btn" href="tel:+5534900000000" style="grid-column:1/-1"><i data-lucide="phone"></i>Ligar para o motorista</a>
+</div>
+</div>
+</div>
+
+</main>
+</div>
+</div>
+
+<!-- Bibliotecas -->
+<script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+<script>lucide.createIcons();</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+(function () {
+  // ===== CONFIGURAÇÃO =====
+  var SUPABASE_URL = '';   // ex.: https://xxxx.supabase.co
+  var SUPABASE_KEY = '';   // chave "anon public" do projeto
+  var ORIGEM  = [-18.9186, -48.2772];  // exemplo: centro de Uberlândia
+  var DESTINO = [-18.9050, -48.2400];  // exemplo: troque pelas coordenadas do pedido
+  // ========================
+
+  var $ = function (id) { return document.getElementById(id); };
+  var PEDIDO = (new URLSearchParams(location.search).get('pedido') || '10471').replace('#', '');
+  $('numPedido').textContent = PEDIDO;
+  function aviso(txt, cls) { var a = $('aviso'); a.textContent = txt; a.className = 'tag ' + cls + ' aviso'; }
+
+  $('buscaPedido').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) location.search = '?pedido=' + encodeURIComponent(this.value.replace('#', '').trim());
+  });
+
+  // ----- Mapa e camadas -----
+  var bases = {
+    osm: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; contribuidores do OpenStreetMap' }),
+    escuro: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }),
+    sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imagens &copy; Esri' })
+  };
+  var mapa = L.map('mapa', { layers: [bases.osm], zoomControl: false }).setView(ORIGEM, 13);
+  L.control.zoom({ position: 'bottomright' }).addTo(mapa);
+
+  document.querySelectorAll('.camadas button').forEach(function (b) {
+    b.onclick = function () {
+      Object.keys(bases).forEach(function (k) { mapa.removeLayer(bases[k]); });
+      bases[b.dataset.c].addTo(mapa);
+      document.querySelectorAll('.camadas button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    };
+  });
+
+  function pin(cor, txt, cls) {
+    return L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15],
+      html: '<div class="pin ' + (cls || '') + '" style="background:' + cor + '">' + txt + '</div>' });
+  }
+  L.marker(ORIGEM,  { icon: pin('#16a34a', 'A') }).addTo(mapa).bindTooltip('Origem');
+  L.marker(DESTINO, { icon: pin('#ef4444', 'B') }).addTo(mapa).bindTooltip('Destino');
+
+  var rotaTotal = L.polyline([ORIGEM, DESTINO], { color: '#9db8e8', weight: 4, dashArray: '8 8' }).addTo(mapa); // planejada
+  var rotaLinha = L.polyline([], { color: '#0b5fff', weight: 6, opacity: .85 }).addTo(mapa);                    // restante
+  var feito     = L.polyline([], { color: '#16a34a', weight: 5 }).addTo(mapa);                                  // percorrido
+
+  // ----- Rotas pelas ruas (OSRM público: ótimo para testes; em produção use um serviço próprio/pago) -----
+  function osrm(a, b) {
+    return fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var r = d.routes[0];
+        return { km: r.distance / 1000, min: r.duration / 60,
+                 pts: r.geometry.coordinates.map(function (c) { return [c[1], c[0]]; }) };
+      });
+  }
+  var totalKm = null, rotaInfo = null, ultimaRota = 0;
+  osrm(ORIGEM, DESTINO).then(function (r) { totalKm = r.km; rotaTotal.setLatLngs(r.pts); }).catch(function () {});
+
+  function kmEntre(a, b) {
+    var r = Math.PI / 180, R = 6371;
+    var dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+    var x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(x));
+  }
+  var fmt = function (n) { return n.toFixed(1).replace('.', ','); };
+
+  // ----- Controles do mapa -----
+  var seguir = true, motorista = null, anterior = null, vel = null, ultimo = null, real = false;
+  var card = document.querySelector('.mapa-card');
+
+  $('bSeguir').onclick = function () {
+    seguir = !seguir; this.classList.toggle('on', seguir);
+    if (seguir && motorista) mapa.panTo(motorista.getLatLng());
+  };
+  mapa.on('dragstart', function () { seguir = false; $('bSeguir').classList.remove('on'); });
+  $('bRota').onclick = function () {
+    var pts = [ORIGEM, DESTINO]; if (motorista) pts.push(motorista.getLatLng());
+    mapa.fitBounds(L.latLngBounds(pts).pad(0.25));
+  };
+  $('bTela').onclick = function () { document.fullscreenElement ? document.exitFullscreen() : card.requestFullscreen(); };
+  document.addEventListener('fullscreenchange', function () { setTimeout(function () { mapa.invalidateSize(); }, 300); });
+
+  $('bMaps').href = 'https://www.google.com/maps/dir/?api=1&destination=' + DESTINO.join(',');
+  $('bShare').onclick = function () {
+    var u = location.href.split('?')[0] + '?pedido=' + PEDIDO, t = $('txtShare');
+    if (navigator.share) { navigator.share({ title: 'Rastreio Fluxa #' + PEDIDO, url: u }).catch(function () {}); return; }
+    navigator.clipboard.writeText(u).then(function () { t.textContent = 'Link copiado!'; setTimeout(function () { t.textContent = 'Compartilhar'; }, 2000); });
+  };
+
+  // ----- Atualização da posição -----
+  function animar(m, p) {
+    var a = m.getLatLng(), t0 = performance.now();
+    (function f(n) {
+      var k = Math.min(1, (n - t0) / 900);
+      m.setLatLng([a.lat + (p[0] - a.lat) * k, a.lng + (p[1] - a.lng) * k]);
+      if (k < 1) requestAnimationFrame(f);
+    })(t0);
+  }
+
+  function mostrar(p) {
+    var km = rotaInfo ? rotaInfo.km : kmEntre(p, DESTINO);
+    var pct = totalKm ? Math.max(0, Math.min(100, Math.round((1 - km / totalKm) * 100))) : 0;
+    $('dist').textContent = fmt(km) + ' km';
+    $('vel').textContent = vel == null ? '—' : Math.round(vel) + ' km/h';
+    $('pct').textContent = pct + '%';
+    $('barra').style.width = pct + '%';
+    if (rotaInfo) {
+      $('eta').textContent = Math.round(rotaInfo.min) + ' min';
+      var d = new Date(Date.now() + rotaInfo.min * 60000);
+      $('chegada').textContent = 'hoje às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+  }
+
+  function mover(lat, lng, quando) {
+    var p = [lat, lng], agora = quando ? new Date(quando) : new Date();
+    if (anterior) {
+      var dt = (agora - anterior.t) / 3600000;
+      if (dt > 0) { var v = kmEntre(anterior.p, p) / dt; if (v < 200) vel = v; }
+    }
+    anterior = { p: p, t: agora }; ultimo = agora;
+
+    if (!motorista) {
+      motorista = L.marker(p, { icon: pin('#0b5fff', '🚚', 'moto'), zIndexOffset: 1000 }).addTo(mapa).bindTooltip('João Ribeiro');
+      mapa.fitBounds(L.latLngBounds([ORIGEM, DESTINO, p]).pad(0.25));
+    } else {
+      animar(motorista, p);
+      if (seguir) mapa.panTo(p, { animate: true });
+    }
+    feito.addLatLng(p);
+
+    if (Date.now() - ultimaRota > 20000) {
+      ultimaRota = Date.now();
+      osrm(p, DESTINO).then(function (r) { rotaInfo = r; rotaLinha.setLatLngs(r.pts); mostrar(p); })
+        .catch(function () { rotaInfo = null; });
+    }
+    mostrar(p);
+  }
+
+  setInterval(function () {
+    if (!ultimo) return;
+    var s = Math.max(0, Math.round((Date.now() - ultimo) / 1000));
+    $('atualizado').textContent = s < 60 ? 'há ' + s + ' s' : 'há ' + Math.floor(s / 60) + ' min';
+    if (real) { s > 60 ? aviso('Sem sinal do motorista', 't-err') : aviso('Ao vivo', 't-ok'); }
+  }, 1000);
+
+  // ----- Modo real (Supabase) -----
+  function modoReal() {
+    real = true;
+    var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    aviso('Aguardando posição do motorista…', 't-wait');
+    db.from('localizacoes').select('lat,lng,atualizado_em').eq('pedido', PEDIDO)
+      .order('atualizado_em', { ascending: false }).limit(1)
+      .then(function (r) {
+        if (r.error) { aviso('Erro ao ler localização', 't-err'); console.error(r.error); return; }
+        if (r.data && r.data[0]) mover(r.data[0].lat, r.data[0].lng, r.data[0].atualizado_em);
+      });
+    db.channel('loc-' + PEDIDO)
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'localizacoes', filter: 'pedido=eq.' + PEDIDO },
+        function (p) { mover(p.new.lat, p.new.lng, p.new.atualizado_em); })
+      .subscribe();
+  }
+
+  // ----- Modo demonstração (sem Supabase) -----
+  function modoDemo() {
+    aviso('Modo demonstração: configure o Supabase', 't-wait');
+    var t = 0.05;
+    function passo() {
+      mover(ORIGEM[0] + (DESTINO[0] - ORIGEM[0]) * t + Math.sin(t * 40) * 0.0008,
+            ORIGEM[1] + (DESTINO[1] - ORIGEM[1]) * t);
+      t = t >= 0.97 ? 0.05 : t + 0.006;
+    }
+    passo(); setInterval(passo, 2000);
+  }
+
+  if (SUPABASE_URL && SUPABASE_KEY && window.supabase) modoReal(); else modoDemo();
+})();
+</script>
+
+<!-- script para mexer na parte visual do site -->
+<script src="script.js"></script>
+
+</body>
+</html>
